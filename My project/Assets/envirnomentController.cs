@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +46,19 @@ public class envirnomentController : MonoBehaviour
     public int audienceSize = 0;
     private int pastaudienceSize = 0;
 
+
+    public int points;
+
+    public bool spawnRoses = false;
+
+
+
+    private BoxCollider rosesSpawnArea;
+    private TMPro.TextMeshProUGUI pointsAndTimeText;
+
     private GameObject[] characterPrefabs;
+
+    private DateTime timeOfStartOfSpeech;
 
 
     [Header("General Settings")]
@@ -86,6 +99,16 @@ public class envirnomentController : MonoBehaviour
         robotDialoge = RobotDialoge.None;
         whiteboardText = WhiteboardText.None;
 
+        if (rosesSpawnArea != null)
+        {
+            foreach(var oldRoses in rosesSpawnArea.GetComponentsInChildren<Rigidbody>().ToArray())
+            {
+                GameObject.Destroy(oldRoses.gameObject);
+            }
+        }
+
+        points = 0;
+
         switch (environmnetType)
         {
             case EnvironmnetType.MoonSmall:
@@ -101,6 +124,7 @@ public class envirnomentController : MonoBehaviour
                 break;
         }
 
+        timeOfStartOfSpeech = DateTime.Now;
 
         moonSmallContainer.SetActive(false);
         moonMediumContainer.SetActive(false);
@@ -110,15 +134,21 @@ public class envirnomentController : MonoBehaviour
         {
             case EnvironmnetType.MoonSmall:
                 moonSmallContainer.SetActive(true);
+                pointsAndTimeText = moonSmallContainer.GetComponentsInChildren<TMPro.TextMeshProUGUI>().First(c => c.gameObject.name == "PointsAndTime");
+                rosesSpawnArea = moonSmallContainer.GetComponentInChildren<BoxCollider>();
 
                 audienceSize = 2;
                 pastaudienceSize = 2;
                 break;
             case EnvironmnetType.MoonMedium:
                 moonMediumContainer.SetActive(true);
+                pointsAndTimeText = moonMediumContainer.GetComponentsInChildren<TMPro.TextMeshProUGUI>().First(c => c.gameObject.name == "PointsAndTime");
+                rosesSpawnArea = moonMediumContainer.GetComponentInChildren<BoxCollider>();
                 break;
             case EnvironmnetType.MoonLarge:
                 moonLargeContainer.SetActive(true);
+                pointsAndTimeText = moonLargeContainer.GetComponentsInChildren<TMPro.TextMeshProUGUI>().First(c => c.gameObject.name == "PointsAndTime");
+                rosesSpawnArea = moonLargeContainer.GetComponentInChildren<BoxCollider>();
                 break;
             default:
                 break;
@@ -240,6 +270,35 @@ public class envirnomentController : MonoBehaviour
         }
     }
 
+
+    private IEnumerator SpawnSlowlyItems()
+    {
+        if(rosesSpawnArea== null)
+        {
+            yield break;
+        }
+        var maxSpawnPos = new Vector3(rosesSpawnArea.bounds.size.x / 2, rosesSpawnArea.bounds.size.y / 2, rosesSpawnArea.bounds.size.z / 2);
+
+        for (int i = 0; i < points; i++)
+        {
+            var itemPrefab = Resources.Load<GameObject>("rose");
+
+            var instanceOfItem = Instantiate(itemPrefab, rosesSpawnArea.transform);
+
+            var localOffestOfSpawn = new Vector3(
+            UnityEngine.Random.Range(-maxSpawnPos.x + rosesSpawnArea.bounds.center.x, maxSpawnPos.x + rosesSpawnArea.bounds.center.x),
+            UnityEngine.Random.Range(-maxSpawnPos.y + rosesSpawnArea.bounds.center.y, maxSpawnPos.y + rosesSpawnArea.bounds.center.y),
+            UnityEngine.Random.Range(-maxSpawnPos.z + rosesSpawnArea.bounds.center.z, maxSpawnPos.z + rosesSpawnArea.bounds.center.z)
+            );
+            var rotationOfSpawn = UnityEngine.Random.rotation;
+
+            instanceOfItem.transform.SetPositionAndRotation(localOffestOfSpawn, rotationOfSpawn);
+
+            yield return new WaitForSeconds(0.1f);
+        }
+    }
+
+
     private void Awake()
     {
         characterPrefabs = new GameObject[3];
@@ -252,6 +311,8 @@ public class envirnomentController : MonoBehaviour
     void Start()
     {
         environmnetType = EnvironmnetType.MoonSmall;
+
+        timeOfStartOfSpeech = DateTime.Now;
 
         spawnsMoonMedium = moonMediumContainer.GetComponentsInChildren<Transform>(true).Where(t => t.gameObject.tag == "AudienceSpawn").ToArray();
         spawnsMoonLarge = moonLargeContainer.GetComponentsInChildren<Transform>(true).Where(t => t.gameObject.tag == "AudienceSpawn").ToArray();
@@ -307,6 +368,18 @@ public class envirnomentController : MonoBehaviour
             SetNewNumberOfPeople();
 
             pastaudienceSize = audienceSize;
+        }
+
+        if (spawnRoses == true)
+        {
+            StartCoroutine(SpawnSlowlyItems());
+            spawnRoses = false;
+        }
+
+        if(pointsAndTimeText!= null)
+        {
+            var timeFromStartSpeech = DateTime.Now - timeOfStartOfSpeech;
+            pointsAndTimeText.text = "Points: " + "0000".Substring(0, 3 - points.ToString().Length) + points.ToString() + "    " + timeFromStartSpeech.ToString().Substring(3,5);
         }
     }
 }
