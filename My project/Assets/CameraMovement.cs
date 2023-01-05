@@ -19,7 +19,7 @@ public class CameraMovement : MonoBehaviour
         var inputZ = Input.GetAxis("Vertical");
 
 
-        transform.Rotate(new Vector3(-20f* inputZ * Time.deltaTime, 20f * inputX * Time.deltaTime, 0f));
+        transform.Rotate(new Vector3(-40f* inputZ * Time.deltaTime, 40f * inputX * Time.deltaTime, 0f));
 
         var rotation1 = transform.rotation.eulerAngles;
 

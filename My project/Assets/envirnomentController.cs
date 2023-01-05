@@ -67,10 +67,10 @@ public class envirnomentController : MonoBehaviour
     private Dictionary<RobotDialoge, string> robotDialogTexts = new Dictionary<RobotDialoge, string>()
     {
         { RobotDialoge.None,"" },
-        { RobotDialoge.Presentation,"Hello Mirjam, happy to metting you ;), I'm Jonny, your personal robot buddy. Are you ready for this extraterrestrial experience?!!" },
-        { RobotDialoge.EyeSuggestion, "Mirjam try to make eye contact with the person you are targeting your speech" },
-        { RobotDialoge.BreathSuggestion, "Mirjam try to focus on your breath, visualize yourselef in this situation and the breath as an ancor to that" },
-        { RobotDialoge.TopicRemember1,"...." },
+        { RobotDialoge.Presentation,"Hello Mirjam, happy to meet you ;), I'm Jonny, your personal robot buddy. Are you ready for this extraterrestrial experience?!!" },
+        { RobotDialoge.EyeSuggestion, "Mirjam try to make eye contact with the person you are talking to" },
+        { RobotDialoge.BreathSuggestion, "Mirjam try to focus on your breath, visualize yourself in a calm situation and the breath as an ancor to that" },
+        { RobotDialoge.TopicRemember1,"Who is your favorite character?" },
         { RobotDialoge.TopicRemember2,"...." },
         { RobotDialoge.TopicRemember3,"...." }
     };
@@ -79,8 +79,8 @@ public class envirnomentController : MonoBehaviour
     private Dictionary<WhiteboardText, string> whiteboardTexts = new Dictionary<WhiteboardText, string>()
     {
         { WhiteboardText.None,"" },
-        { WhiteboardText.Topic1, "What could be the purpose of a spring" },
-        { WhiteboardText.Topic2, "Talk about differencs between pet races " }
+        { WhiteboardText.Topic1, "Present your favorite TV show" },
+        { WhiteboardText.Topic2, "Talk about fish" }
     };
 
 
